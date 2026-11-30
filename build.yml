@@ -45,12 +45,13 @@ jobs:
           def get_font(size):
               for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
                         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
-                  if os.path.exists(p): return ImageFont.truetype(p, size)
+                  if os.path.exists(p):
+                      return ImageFont.truetype(p, size)
               return ImageFont.load_default()
 
           icon = Image.new("RGB", (192, 192), (9, 13, 22))
           d = ImageDraw.Draw(icon)
-          d.ellipse([24, 24, 168, 168], outline=(56, 189, 248), width=8)
+          d.ellipse((24, 24, 168, 168), outline=(56, 189, 248), width=8)
           d.text((38, 72), "SAT PRO", font=get_font(28), fill=(255, 255, 255))
           icon.save("app/src/main/res/drawable/icon.png")
 
@@ -113,8 +114,10 @@ jobs:
               }
           }'''
 
-          with open("app/src/main/AndroidManifest.xml", "w") as f: f.write(manifest.strip())
-          with open("app/src/main/java/uz/diyorbektv/satfinder/MainActivity.java", "w") as f: f.write(java_code.strip())
+          with open("app/src/main/AndroidManifest.xml", "w") as f:
+              f.write(manifest.strip())
+          with open("app/src/main/java/uz/diyorbektv/satfinder/MainActivity.java", "w") as f:
+              f.write(java_code.strip())
           PY
 
           PLATFORM=$(ls -d $ANDROID_HOME/platforms/android-* | sort -V | tail -n 1)
