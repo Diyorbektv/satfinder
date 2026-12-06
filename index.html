@@ -171,4 +171,4 @@ function bind(){
 }
 (async function init(){await loadLocal();fillLocations();fillSatellites();bind();renderClients();updateElevation();updateMulti();updateSkew();updateObstacle();updateCable();setStatus(navigator.onLine?tr('online'):tr('offline'));if(navigator.onLine)syncRemote()})();
 </script>
-</body></html>
+</body></html><style>#needle{transition:.5s!important}</style>
