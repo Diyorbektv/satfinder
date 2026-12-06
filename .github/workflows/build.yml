@@ -18,6 +18,8 @@ on:
 
 permissions:
   contents: write
+env:
+  VERSION_CODE: ${{ github.event.inputs.version_code || '2' }}
 
 jobs:
   build:
