@@ -171,4 +171,5 @@ function bind(){
 }
 (async function init(){await loadLocal();fillLocations();fillSatellites();bind();renderClients();updateElevation();updateMulti();updateSkew();updateObstacle();updateCable();setStatus(navigator.onLine?tr('online'):tr('offline'));if(navigator.onLine)syncRemote()})();
 </script>
-</body></html><style>#needle{transition:.5s!important}</style>
+</body></html><script>let _l=-99,_u=updateHeading;updateHeading=h=>{let d=Math.abs(((h-_l+540)%360)-180);if(d>=2.5){_l=h;_u(h)}}</script>
+
