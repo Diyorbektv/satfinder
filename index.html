@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220"><title>Антенна Устаси PRO</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#1a2a42;--txt:#edf4ff;--muted:#9fb0c8;--accent:#29d391;--line:#2a3b55;--warn:#ffca65}
+[data-theme=light]{--bg:#f2f5f9;--panel:#fff;--panel2:#e8eef6;--txt:#152238;--muted:#60718a;--accent:#078c5b;--line:#d5deea;--warn:#9b6500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:var(--panel);padding:12px 14px;border-bottom:1px solid var(--line)}.brand{font-weight:800;font-size:18px}.sub{font-size:11px;color:var(--muted)}.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}select,input,button,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--panel2);color:var(--txt);max-width:100%}button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);color:#052319;border:0;font-weight:700}button:disabled{opacity:.5}main{padding:12px;max-width:850px;margin:auto}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.tabs button{font-size:12px;padding:9px 4px}.tabs button.active{background:var(--accent);color:#052319;font-weight:800}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0}.card h2{font-size:17px;margin:0 0 10px}.card h3{font-size:14px;margin:12px 0 6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.field input,.field select{width:100%;color:var(--txt);font-size:14px}.muted{color:var(--muted);font-size:12px}.big{font-size:32px;font-weight:800;text-align:center}.good{color:var(--accent)}.warning{color:var(--warn)}.hidden{display:none!important}.compass{width:220px;height:220px;border:5px solid var(--line);border-radius:50%;margin:12px auto;position:relative;background:radial-gradient(circle,var(--panel2),var(--panel))}.needle{position:absolute;left:50%;top:12%;width:4px;height:76%;transform-origin:50% 50%;background:linear-gradient(var(--accent) 0 50%,#e35d6a 50%);border-radius:5px}.compass:before{content:"N";position:absolute;top:5px;left:calc(50% - 5px);font-weight:900;color:var(--accent)}.dial{position:absolute;inset:12%;border:1px dashed var(--muted);border-radius:50%}.radar{width:100%;height:280px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.listitem{padding:9px 0;border-bottom:1px solid var(--line)}.pill{display:inline-block;background:var(--panel2);padding:3px 8px;border-radius:20px;font-size:11px;color:var(--muted)}.footer{padding:20px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.tabs button{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand">📡 Антенна Устаси PRO</div><div class="sub">DiyorbekTV · офлайн спутник созлаш ёрдамчиси</div>
+<div class="toolbar"><span id="netState" class="pill">Офлайн режим</span><select id="lang" aria-label="Тил"><option value="uzc">Ўзбекча</option><option value="uzl">O‘zbekcha</option><option value="ru">Русский</option></select><button id="themeBtn">☀️ / 🌙</button></div></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="compass">Компас</button><button data-tab="sat">Спутник</button><button data-tab="tools">Уста</button><button data-tab="archive">Архив</button>
+</nav>
+<section id="compass" class="page">
+<div class="card"><h2>Жойлашув</h2><div class="row"><select id="locationSelect"></select><button class="primary" id="gpsBtn">GPS аниқлаш</button></div><p class="muted" id="coords">Яйпан · 40.376° N, 70.815° E</p></div>
+<div class="card"><h2>Жонли компас</h2><div class="compass"><div class="dial"></div><div id="needle" class="needle"></div></div><div class="big" id="heading">—°</div><p class="muted" style="text-align:center" id="direction">Телефонни ҳаракатлантиринг</p><div class="row"><button id="compassStart" class="primary">Компасни ёқиш</button><button id="voiceBtn">Овозли ёрдамчи</button></div><p class="muted">Магнит оғиш тузатиши: +4.5° (Яйпан учун тахминий). Сенсор калибровкаси талаб қилиниши мумкин.</p><div id="alignStatus" class="muted">Спутникни танланг ва йўналишни солиштиринг.</div></div>
+<div class="card"><h2>Қуёш азимути</h2><p class="muted">Телефон GPS вақти ва координатаси асосида қуёшнинг тахминий азимути ҳисобланади.</p><div class="big" id="sunAz">—°</div><button id="sunBtn">Қуёш йўналишини ҳисоблаш</button></div>
+<div class="card"><h2>Тиклик / Элевация</h2><div class="grid"><label class="field">Телефон қиялиги (°)<input id="tiltInput" type="number" value="0" step="0.1"></label><label class="field">Офсет бурчаги (°)<input id="offsetInput" type="number" value="24" step="0.1"></label></div><p class="big" id="elevation">24.0°</p><p class="muted">Ҳисоб: телефон қиялиги + офсет бурчаги. Антеннанинг ҳақиқий офсет бурчагини текширинг.</p></div>
+<div class="card"><h2>Камерали AR-визир</h2><video id="camera" playsinline autoplay muted style="width:100%;max-height:260px;background:#000;border-radius:12px"></video><div class="row"><button id="cameraStart" class="primary">Камерани очиш</button><button id="cameraStop">Тўхтатиш</button></div><p class="muted">AR қатлами компас йўналиши ва танланган спутник азимутини кўрсатади. Камера ва сенсор рухсати талаб қилинади.</p><div id="arInfo" class="pill">AR кутиб турибди</div></div>
+</section>
+<section id="sat" class="page hidden">
+<div class="card"><h2>Спутник ва частота</h2><div class="grid"><label class="field">Спутник<select id="satSelect"></select></label><label class="field">Транспондер<select id="tpSelect"></select></label></div><div id="tpInfo" class="muted"></div></div>
+<div class="card"><h2>Орбита радари · 42°E–90°E</h2><canvas id="radar" class="radar" width="700" height="330"></canvas><p class="muted">Радар — геостационар орбита позицияларининг схематик кўриниши; реал кўриш бурчаги эмас.</p></div>
+<div class="card"><h2>Гибрид харита</h2><p class="muted">Офлайнда радар ишлайди. Онлайн харита учун интернет ва OSM tile хизмати керак; ташқи харита кафолатланмаган.</p><div id="mapFallback" class="pill">Офлайн радар фаол</div><button id="mapOpen">OSM харитасини браузерда очиш</button></div>
+</section>
+<section id="tools" class="page hidden">
+<div class="card"><h2>Мультифид · 2-головка</h2><div class="grid"><label class="field">Товоқ диаметри (см)<input id="dish" type="number" value="90"></label><label class="field">Спутник фарқи (°)<input id="delta" type="number" value="4"></label></div><p class="big" id="multiResult">6.3 см</p><p class="muted">Яқинлаштирилган ҳисоб: фокус текислигидаги ёнлама суриш. Тепа/паст суриш геометрия ва кронштейнга боғлиқ.</p></div>
+<div class="card"><h2>LNB Skew</h2><div class="grid"><label class="field">Спутник позицияси (°E)<input id="skewSat" type="number" value="52"></label><label class="field">Жой узунлиги (°E)<input id="skewLon" type="number" value="70.815"></label></div><div class="big" id="skewValue">—°</div><svg viewBox="0 0 320 130" width="100%" role="img" aria-label="LNB бурилиш чизмаси"><ellipse cx="160" cy="65" rx="110" ry="45" fill="none" stroke="currentColor" stroke-width="3"/><line x1="160" y1="12" x2="160" y2="118" stroke="currentColor" stroke-dasharray="4"/><g id="skewArm"><line x1="160" y1="65" x2="245" y2="65" stroke="#29d391" stroke-width="9" stroke-linecap="round"/></g></svg></div>
+<div class="card"><h2>Тўсиқ баландлиги</h2><div class="grid"><label class="field">Масофа (м)<input id="obDistance" type="number" value="10"></label><label class="field">Тўсиқ бурчаги (°)<input id="obAngle" type="number" value="20"></label></div><p class="big" id="obResult">3.64 м</p></div>
+<div class="card"><h2>Кабель йўқотиши</h2><div class="grid"><label class="field">Кабель тури<select id="cableType"><option value="0.20">RG-6 (тахминий 0.20 dB/м @ 2GHz)</option><option value="0.12">Яхши паст йўқотишли (0.12 dB/м)</option><option value="0.30">Юқори йўқотишли (0.30 dB/м)</option></select></label><label class="field">Узунлик (м)<input id="cableLength" type="number" value="20"></label></div><p class="big" id="cableResult">4.0 dB</p></div>
+<div class="card"><h2>«Нега сигнал йўқ?» диагностика</h2><div id="diagnostics"><div class="listitem">1. LNB қуватини ресиверда текширинг.</div><div class="listitem">2. DiSEqC порти тўғри танланганини текширинг.</div><div class="listitem">3. Частота ва Symbol Rate мослигини текширинг.</div><div class="listitem">4. Кабель, F-коннектор ва қисқа туташувни текширинг.</div><div class="listitem">5. Товоқ олдида дарахт/бино тўсиғи йўқлигини текширинг.</div><div class="listitem">6. Спутникни қайта сканер қилинг; транспондер эскирган бўлиши мумкин.</div></div></div>
+</section>
+<section id="archive" class="page hidden">
+<div class="card"><h2>Мижоз / DiSEqC архиви</h2><div class="grid"><label class="field">Мижоз исми<input id="clientName" placeholder="Мижоз номи"></label><label class="field">Телефон<input id="clientPhone" placeholder="+998..."></label><label class="field">Манзил<input id="clientAddress" placeholder="Манзил"></label><label class="field">DiSEqC порти<select id="diseqc"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><label class="field">Изоҳ<textarea id="clientNote" rows="2"></textarea></label><button id="saveClient" class="primary">Архивга сақлаш</button><div id="clientList"></div></div>
+<div class="card"><h2>Маълумотлар ва янгиланиш</h2><p class="muted" id="dataStatus">Локал база юкланмоқда…</p><button id="syncBtn">GitHub'дан текшириш</button><p class="muted">Илова асосий функциялари интернетсиз ишлайди. Онлайн янгиланиш фақат интернет бўлганда амалга ошади.</p></div>
+</section>
+<div class="footer">Антенна Устаси PRO · DiyorbekTV · Маълумотларни эфирда текшириш тавсия этилади.</div>
+</main>
+<script>
+'use strict';
+const DEFAULT_DATA={
+ schemaVersion:1,app:{name:'Антенна Устаси PRO',publisher:'DiyorbekTV'},
+ dataVersion:'builtin-1',
+ defaultLocation:{name:'Яйпан',latitude:40.376,longitude:70.815},
+ locations:[{name:'Яйпан',latitude:40.376,longitude:70.815},{name:'Қўқон',latitude:40.528,longitude:70.942},{name:'Бешариқ',latitude:40.435,longitude:70.610},{name:'Фурқат',latitude:40.444,longitude:70.880},{name:'Риштон',latitude:40.356,longitude:71.284},{name:'Фарғона',latitude:40.386,longitude:71.786},{name:'Марғилон',latitude:40.472,longitude:71.724},{name:'Андижон',latitude:40.783,longitude:72.344},{name:'Наманган',latitude:41.001,longitude:71.672}],
+ regions:['Қорақалпоғистон Республикаси','Андижон вилояти','Бухоро вилояти','Жиззах вилояти','Қашқадарё вилояти','Навоий вилояти','Наманган вилояти','Самарқанд вилояти','Сурхондарё вилояти','Сирдарё вилояти','Тошкент вилояти','Фарғона вилояти','Хоразм вилояти','Тошкент шаҳри'],
+ satellitePositionsEast:[13,36,42,46,52,53,55,56,68.5,75,80,85,90],
+ satellites:[],biss:{keys:[],channels:[]}
+};
+const GH_DATA='https://raw.githubusercontent.com/Diyorbektv/satfinder/main/data.json';
+const GH_VERSION='https://raw.githubusercontent.com/Diyorbektv/satfinder/main/version.json';
+const $=id=>document.getElementById(id);
+let db=DEFAULT_DATA, headingDeg=null, gps={lat:40.376,lon:70.815}, targetAz=180, stream=null, voiceOn=false;
+const textMap={
+ uzc:{gps:'GPS аниқлаш',offline:'Офлайн режим',online:'Интернет бор',saved:'Сақланди'},
+ uzl:{gps:'GPS aniqlash',offline:'Oflayn rejim',online:'Internet bor',saved:'Saqlandi'},
+ ru:{gps:'Определить GPS',offline:'Офлайн режим',online:'Интернет доступен',saved:'Сохранено'}
+};
+function tr(k){return (textMap[$('lang').value]||textMap.uzc)[k]||k}
+function setStatus(s){$('netState').textContent=s}
+function validData(d){return !!d&&d.schemaVersion===1&&Array.isArray(d.satellites)&&Array.isArray(d.locations)&&d.defaultLocation&&Number.isFinite(d.defaultLocation.latitude)&&Number.isFinite(d.defaultLocation.longitude)}
+async function loadLocal(){
+ try{const r=await fetch('./data.json',{cache:'no-store'});if(r.ok){const d=await r.json();if(validData(d)){db=d;localStorage.setItem('satfinder_data',JSON.stringify(d));$('dataStatus').textContent='Локал data.json: '+(d.dataVersion||'');return}}}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem('satfinder_data')||'null');if(validData(d)){db=d;$('dataStatus').textContent='Охирги сақланган база: '+(d.dataVersion||'');return}}catch(e){}
+ db=DEFAULT_DATA;$('dataStatus').textContent='Илова ичидаги захира база ишлатилмоқда.';
+}
+async function syncRemote(){
+ if(!navigator.onLine){setStatus(tr('offline'));return}
+ try{
+  const vr=await fetch(GH_VERSION,{cache:'no-store'});if(!vr.ok)throw Error('version HTTP '+vr.status);
+  const v=await vr.json();if(!v||typeof v.versionCode!=='number'||typeof v.dataUrl!=='string')throw Error('version.json формати нотўғри');
+  const dr=await fetch(GH_DATA,{cache:'no-store'});if(!dr.ok)throw Error('data HTTP '+dr.status);
+  const d=await dr.json();if(!validData(d))throw Error('data.json текширувдан ўтмади');
+  const serialized=JSON.stringify(d);if(serialized.length>5242880)throw Error('База ҳажми катта');
+  localStorage.setItem('satfinder_data',serialized);localStorage.setItem('satfinder_version',JSON.stringify(v));db=d;
+  fillSatellites();$('dataStatus').textContent='Янгиланди: '+(d.dataVersion||v.versionName||'');setStatus(tr('online'));
+ }catch(e){$('dataStatus').textContent='Янгилаш амалга ошмади; эски база сақланди. '+e.message;setStatus(tr('offline'))}
+}
+function fillLocations(){
+ $('locationSelect').innerHTML='';
+ (db.locations||DEFAULT_DATA.locations).forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;$('locationSelect').appendChild(o)});
+ $('locationSelect').addEventListener('change',()=>{const p=db.locations[$('locationSelect').value];if(p){gps={lat:p.latitude,lon:p.longitude};$('coords').textContent=`${p.name} · ${p.latitude.toFixed(3)}° N, ${p.longitude.toFixed(3)}° E`;updateSkew()}});
+}
+function fillSatellites(){
+ $('satSelect').innerHTML='';(db.satellites||[]).forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${s.name} (${s.orbitalPositionEast}°E)`;$('satSelect').appendChild(o)});
+ updateTransponders();drawRadar();
+}
+function updateTransponders(){
+ const s=db.satellites[Number($('satSelect').value)||0];$('tpSelect').innerHTML='';
+ (s?.transponders||[]).forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${t.frequencyMHz} ${t.polarization} SR ${t.symbolRateKsym}`;$('tpSelect').appendChild(o)});
+ showTp();
+ if(s){targetAz=calculateAzimuth(gps.lat,gps.lon,s.orbitalPositionEast);$('alignStatus').textContent=`Тавсиявий азимут: ${targetAz.toFixed(1)}°`;drawRadar()}
+}
+function showTp(){
+ const s=db.satellites[Number($('satSelect').value)||0],t=s?.transponders?.[Number($('tpSelect').value)||0];
+ $('tpInfo').textContent=t?`${t.band} · LNB ${t.lnbLocalOscillatorMHz} MHz · ${t.system} · SR ${t.symbolRateKsym} · Товоқ ${t.recommendedDishCm} см · Rain fade: ${t.rainFadeMarginDb}. ${t.verification}`:'Бу спутник учун транспондер маълумоти йўқ.';
+}
+function calculateAzimuth(lat,lon,satLon){
+ const rad=x=>x*Math.PI/180, d=rad(satLon-lon), p=rad(lat);
+ const a=Math.atan2(Math.sin(d),-Math.sin(p)*Math.cos(d))*180/Math.PI;
+ return (a+360)%360;
+}
+function directionName(a){const names=['Шимол','Шимоли-шарқ','Шарқ','Жануби-шарқ','Жануб','Жануби-ғарб','Ғарб','Шимоли-ғарб'];return names[Math.round(a/45)%8]}
+function updateHeading(a){
+ headingDeg=(a+4.5+360)%360;$('heading').textContent=headingDeg.toFixed(1)+'°';$('needle').style.transform=`rotate(${headingDeg}deg)`;$('direction').textContent=directionName(headingDeg);
+ const diff=Math.abs(((headingDeg-targetAz+540)%360)-180);
+ if(diff<=3){$('alignStatus').innerHTML='<span class="good">● ТЎҒРИ! 3° ичида</span>';if(navigator.vibrate)navigator.vibrate(80);if(voiceOn)speak('Тўхтанг')}
+ else {$('alignStatus').textContent=diff<180?`Йўналиш фарқи ${diff.toFixed(1)}°`:'Йўналишни текширинг';if(voiceOn&&diff>3)speak(diff>0&&(((targetAz-headingDeg+540)%360)-180)>0?'Ўнгга буринг':'Чапга буринг')}
+}
+async function startCompass(){
+ try{
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Компас рухсати берилмади')}
+  window.addEventListener('deviceorientationabsolute',orientationHandler,true);window.addEventListener('deviceorientation',orientationHandler,true);
+  $('compassStart').textContent='Компас ишлаяпти';
+ }catch(e){$('direction').textContent=e.message+' · Қўлда қийшиқлик киритиш мумкин.'}
+}
+function orientationHandler(e){let a=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(typeof e.alpha==='number'?360-e.alpha:null);if(a!==null)updateHeading(a)}
+function speak(s){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=$('lang').value==='ru'?'ru-RU':'uz-UZ';u.rate=.9;speechSynthesis.speak(u)}
+async function startCamera(){
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера API мавжуд эмас. Android WebView HTTPS asset loader талаб қилинади.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('camera').srcObject=stream;$('arInfo').textContent=`AR йўналиши: ${targetAz.toFixed(1)}° · Компас: ${headingDeg===null?'—':headingDeg.toFixed(1)+'°'}`}
+ catch(e){$('arInfo').textContent='Камера очилмади: '+e.message}
+}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('camera').srcObject=null}
+function solarAzimuth(date,lat,lon){
+ const rad=x=>x*Math.PI/180, day=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-Date.UTC(date.getUTCFullYear(),0,0))/86400000);
+ const g=2*Math.PI/365*(day-1+(date.getUTCHours()-12)/24);
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const minutes=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60+eq+4*lon;
+ const ha=rad(minutes/4-180), p=rad(lat);
+ const az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(p)-Math.tan(dec)*Math.cos(p))*180/Math.PI+180;
+ return (az+360)%360;
+}
+function drawRadar(){
+ const c=$('radar');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.globalAlpha=.6;
+ [55,100,145].forEach(r=>{ctx.beginPath();ctx.arc(w/2,h*.88,r,Math.PI,Math.PI*2);ctx.stroke()});ctx.beginPath();ctx.moveTo(20,h*.88);ctx.lineTo(w-20,h*.88);ctx.stroke();ctx.globalAlpha=1;
+ const sats=(db.satellites||[]).filter(s=>s.orbitalPositionEast>=42&&s.orbitalPositionEast<=90);
+ sats.forEach(s=>{const x=35+(s.orbitalPositionEast-42)/48*(w-70),y=h*.88-110-Math.sin((s.orbitalPositionEast-42)/48*Math.PI)*75;ctx.fillStyle='#29d391';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--txt');ctx.font='16px sans-serif';ctx.fillText(s.orbitalPositionEast+'°E',x-22,y-13)});
+}
+function updateElevation(){const t=Number($('tiltInput').value)||0,o=Number($('offsetInput').value)||0;$('elevation').textContent=(t+o).toFixed(1)+'°'}
+function updateMulti(){const d=Math.max(1,Number($('dish').value)||90),delta=Number($('delta').value)||0;$('multiResult').textContent=(d*Math.sin(delta*Math.PI/180)).toFixed(1)+' см'}
+function updateSkew(){const sat=Number($('skewSat').value)||52,lon=Number($('skewLon').value)||gps.lon;const lat=gps.lat*Math.PI/180,dl=(sat-lon)*Math.PI/180;const skew=Math.atan2(Math.sin(dl),Math.tan(lat))*180/Math.PI;$('skewValue').textContent=skew.toFixed(1)+'°';$('skewArm').setAttribute('transform',`rotate(${skew} 160 65)`)}
+function updateObstacle(){const d=Number($('obDistance').value)||0,a=Number($('obAngle').value)||0;$('obResult').textContent=(d*Math.tan(a*Math.PI/180)).toFixed(2)+' м'}
+function updateCable(){const l=Number($('cableLength').value)||0,loss=Number($('cableType').value)*l;$('cableResult').textContent=loss.toFixed(1)+' dB'}
+function renderClients(){const arr=JSON.parse(localStorage.getItem('satfinder_clients')||'[]');$('clientList').innerHTML='';arr.forEach((x,i)=>{const d=document.createElement('div');d.className='listitem';const b=document.createElement('button');b.textContent='Улашиш';b.onclick=()=>shareClient(x);d.textContent=`${x.name} · ${x.phone} · DiSEqC ${x.port} · ${x.address} `;d.appendChild(b);$('clientList').appendChild(d)})}
+function shareClient(x){const msg=`Мижоз: ${x.name}\nТелефон: ${x.phone}\nМанзил: ${x.address}\nDiSEqC: ${x.port}\nИзоҳ: ${x.note}`;if(navigator.share)navigator.share({text:msg}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(msg)}
+function saveClient(){const x={name:$('clientName').value.trim(),phone:$('clientPhone').value.trim(),address:$('clientAddress').value.trim(),port:$('diseqc').value,note:$('clientNote').value.trim()};if(!x.name){alert('Мижоз исмини киритинг');return}const a=JSON.parse(localStorage.getItem('satfinder_clients')||'[]');a.unshift(x);localStorage.setItem('satfinder_clients',JSON.stringify(a));renderClients();['clientName','clientPhone','clientAddress','clientNote'].forEach(id=>$(id).value='')}
+function bind(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));if(b.dataset.tab==='sat')drawRadar()});
+ $('themeBtn').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';drawRadar()};
+ $('gpsBtn').onclick=()=>{if(!navigator.geolocation){alert('GPS мавжуд эмас');return}navigator.geolocation.getCurrentPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude};$('coords').textContent=`GPS: ${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)}`;updateTransponders();updateSkew()},e=>alert('GPS хатоси: '+e.message),{enableHighAccuracy:true,timeout:15000})};
+ $('compassStart').onclick=startCompass;$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'Овоз ёқилди':'Овозли ёрдамчи';if(voiceOn)speak('Компас ёрдамчиси ишга тушди')};
+ $('cameraStart').onclick=startCamera;$('cameraStop').onclick=stopCamera;
+ $('sunBtn').onclick=()=>{$('sunAz').textContent=solarAzimuth(new Date(),gps.lat,gps.lon).toFixed(1)+'°'};
+ $('satSelect').onchange=updateTransponders;$('tpSelect').onchange=showTp;
+ ['tiltInput','offsetInput'].forEach(id=>$(id).oninput=updateElevation);
+ ['dish','delta'].forEach(id=>$(id).oninput=updateMulti);
+ ['skewSat','skewLon'].forEach(id=>$(id).oninput=updateSkew);
+ ['obDistance','obAngle'].forEach(id=>$(id).oninput=updateObstacle);
+ ['cableType','cableLength'].forEach(id=>$(id).onchange=updateCable);
+ $('saveClient').onclick=saveClient;$('syncBtn').onclick=syncRemote;
+ $('mapOpen').onclick=()=>{const url=`https://www.openstreetmap.org/?mlat=${gps.lat}&mlon=${gps.lon}#map=12/${gps.lat}/${gps.lon}`;if(window.AndroidBridge?.openUrl)AndroidBridge.openUrl(url);else window.open(url,'_blank')};
+ $('lang').onchange=()=>{ $('gpsBtn').textContent=tr('gps'); };
+ window.addEventListener('online',syncRemote);window.addEventListener('offline',()=>setStatus(tr('offline')));
+}
+(async function init(){await loadLocal();fillLocations();fillSatellites();bind();renderClients();updateElevation();updateMulti();updateSkew();updateObstacle();updateCable();setStatus(navigator.onLine?tr('online'):tr('offline'));if(navigator.onLine)syncRemote()})();
+</script>
+</body></html>
