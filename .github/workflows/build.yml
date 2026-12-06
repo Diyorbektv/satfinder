@@ -329,6 +329,8 @@ jobs:
           gradle --no-daemon assembleRelease
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk dist/Antenna_Ustasi_PRO.apk
+                    keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" && $ANDROID_HOME/build-tools/35.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android dist/Antenna_Ustasi_PRO.apk
+
           sha256sum dist/Antenna_Ustasi_PRO.apk | awk '{print $1}' > dist/Antenna_Ustasi_PRO.apk.sha256
 
       - name: Upload APK artifact
