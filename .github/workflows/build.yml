@@ -46,7 +46,7 @@ jobs:
           VER_CODE: ${{ github.event.inputs.version_code || '2' }}
         run: |
           python3 - << 'PY'
-          import os
+          import os, base64
           from PIL import Image, ImageDraw, ImageFont
 
           os.makedirs("app/src/main/java/uz/diyorbektv/satfinder", exist_ok=True)
@@ -69,7 +69,7 @@ jobs:
           icon.save("app/src/main/res/drawable/icon.png")
 
           vcode = os.environ.get("VER_CODE", "2")
-          ns = "http://android.com" + "apk/res/android"
+          ns = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
           manifest = f'''<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{ns}"
               package="uz.diyorbektv.satfinder"
@@ -98,7 +98,6 @@ jobs:
                   </activity>
               </application>
           </manifest>'''
-
           java_code = '''package uz.diyorbektv.satfinder;
           import android.Manifest;
           import android.app.Activity;
