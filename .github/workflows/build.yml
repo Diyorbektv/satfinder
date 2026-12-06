@@ -69,8 +69,9 @@ jobs:
           icon.save("app/src/main/res/drawable/icon.png")
 
           vcode = os.environ.get("VER_CODE", "2")
+          ns = "http://android.com" + "apk/res/android"
           manifest = f'''<?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com"
+          <manifest xmlns:android="{ns}"
               package="uz.diyorbektv.satfinder"
               android:versionCode="{vcode}"
               android:versionName="2.{vcode}">
