@@ -42,10 +42,9 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.9
-        run: |
-          curl -fsSL https://gradle.org -o "$RUNNER_TEMP/gradle.zip"
-          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
 
       - name: Generate temporary Android project and copy offline assets
         env:
@@ -215,3 +214,5 @@ jobs:
                                   pendingWebPermission = request;
                                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                       ActivityCompat.requestPermissions(MainActivity.this,
+                                          new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA);
+                                  } else {
