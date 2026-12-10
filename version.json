@@ -1,14 +1,14 @@
 {
   "appName": "Антенна Устаси PRO",
   "publisher": "DiyorbekTV",
-  "versionName": "1.0.6",
-  "versionCode": 6,
+  "versionName": "1.0.2",
+  "versionCode": 2,
   "minimumSupportedVersionCode": 1,
-  "publishedAtUtc": "2026-12-10T14:20:00Z",
-  "dataVersion": "2026.12.10.3",
-  "dataUrl": "https://raw.githubusercontent.com/Diyorbektv/satfinder/main/data.json",
-  "versionUrl": "https://raw.githubusercontent.com/Diyorbektv/satfinder/main/version.json",
-  "apkUrl": "https://github.com/Diyorbektv/satfinder/releases/latest/download/Antenna_Ustasi_PRO.apk",
+  "publishedAtUtc": "2026-12-10T00:00:00Z",
+  "dataVersion": "2026.12.06.3",
+  "dataUrl": "https://githubusercontent.com",
+  "versionUrl": "https://githubusercontent.com",
+  "apkUrl": "https://github.com",
   "apkSha256": "",
   "forceUpdate": false,
   "updatePolicy": {
@@ -20,3 +20,4 @@
     "maxJsonBytes": 5242880
   }
 }
+
