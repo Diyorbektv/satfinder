@@ -92,23 +92,10 @@ jobs:
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
-              signingConfigs {
-                  release {
-                      def ks = System.getenv('KEYSTORE_FILE')
-                      if (ks && file(ks).exists()) {
-                          storeFile file(ks)
-                          storePassword System.getenv('KEYSTORE_PASSWORD')
-                          keyAlias System.getenv('KEY_ALIAS')
-                          keyPassword System.getenv('KEY_PASSWORD')
-                      }
-                  }
-              }
               buildTypes {
                   release {
                       minifyEnabled false
-                      if (System.getenv('KEYSTORE_FILE') && file(System.getenv('KEYSTORE_FILE')).exists()) {
-                          signingConfig signingConfigs.release
-                      }
+                      signingConfig signingConfigs.debug
                   }
               }
           }
@@ -123,11 +110,8 @@ jobs:
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
-              <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
               <uses-feature android:name="android.hardware.camera" android:required="false"/>
               <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
               <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false"/>
@@ -149,7 +133,6 @@ jobs:
           import android.content.pm.PackageManager;
           import android.os.Build;
           import android.os.Bundle;
-          import android.webkit.GeolocationPermissions;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
@@ -159,23 +142,17 @@ jobs:
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import androidx.webkit.WebViewAssetLoader;
-          import java.util.ArrayList;
-          import java.util.List;
           
           public class MainActivity extends Activity {
               private static final int REQUEST_CAMERA = 411;
-              private static final int REQUEST_LOCATION = 412;
               private WebView webView;
               private PermissionRequest pendingWebPermission;
-              private GeolocationPermissions.Callback pendingGeoCallback;
-              private String pendingGeoOrigin;
           
               @Override protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   webView = new WebView(this);
                   setContentView(webView);
           
-                  WebView.setWebContentsDebuggingEnabled(false);
                   WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                       .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                       .build();
@@ -184,13 +161,8 @@ jobs:
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setDatabaseEnabled(true);
-                  settings.setGeolocationEnabled(true);
-                  settings.setMediaPlaybackRequiresUserGesture(true);
                   settings.setAllowFileAccess(false);
                   settings.setAllowContentAccess(false);
-                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
-                  settings.setSupportMultipleWindows(false);
           
                   webView.setWebViewClient(new WebViewClient() {
                       @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
@@ -209,10 +181,42 @@ jobs:
                               if (!asksCamera) { request.deny(); return; }
                               if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
                                       == PackageManager.PERMISSION_GRANTED) {
-                                  grantCameraPermission(request);
+                                  request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
                               } else {
                                   pendingWebPermission = request;
                                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                       ActivityCompat.requestPermissions(MainActivity.this,
                                           new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA);
                                   } else {
+                                      request.deny();
+                                  }
+                              }
+                          });
+                      }
+                  });
+          
+                  webView.loadUrl("https://androidplatform.net");
+              }
+          
+              @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                  if (requestCode == REQUEST_CAMERA && pendingWebPermission != null) {
+                      if (granted) pendingWebPermission.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                      else pendingWebPermission.deny();
+                      pendingWebPermission = null;
+                  }
+              }
+          }
+          EOF_JAVA
+
+      - name: Build Release APK
+        run: |
+          gradle assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Antenna_Ustasi_PRO.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Antenna_Ustasi_PRO
+          path: Antenna_Ustasi_PRO.apk
