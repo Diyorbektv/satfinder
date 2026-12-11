@@ -1,9 +1,0 @@
-  "defaultLocation": {
-    "name": "Яйпан",
-    "region": "Ўзбекистон тумани, Фарғона вилояти, Ўзбекистон",
-    "latitude": 40.376,
-    "longitude": 70.815
-  },
-  "locations": [
-    { "name": "Яйпан", "latitude": 40.376, "longitude": 70.815, "type": "default" }
-  ],
