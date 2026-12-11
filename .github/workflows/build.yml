@@ -105,9 +105,10 @@ jobs:
           }
           EOF_APP
 
-          cat > app/src/main/AndroidManifest.xml <<'EOF_MANIFEST'
+          SCHEMA_NS="http://android.com"
+          cat > app/src/main/AndroidManifest.xml <<EOF_MANIFEST
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="${SCHEMA_NS}">
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
               <uses-permission android:name="android.permission.CAMERA"/>
@@ -195,7 +196,8 @@ jobs:
                       }
                   });
           
-                  webView.loadUrl("https://androidplatform.net");
+                  String host = "appassets.androidplatform.net";
+                  webView.loadUrl("https://" + host + "/assets/index.html");
               }
           
               @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
