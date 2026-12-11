@@ -1,32 +1,18 @@
-name: Build Antenna Ustasi PRO APK
+name: Build Antenna Ustasi PRO (Native)
 
 on:
   push:
     branches: [ "main" ]
-    paths:
-      - "index.html"
-      - "data.json"
-      - "version.json"
-      - "README.md"
-      - ".github/workflows/build.yml"
   workflow_dispatch:
-    inputs:
-      version_code:
-        description: "Android versionCode"
-        required: true
-        default: "2"
 
 permissions:
   contents: write
-
-env:
-  VERSION_CODE: ${{ github.event.inputs.version_code || '2' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -38,55 +24,47 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
-      - name: Generate temporary Android project and copy offline assets
-        env:
-          VERSION_CODE: ${{ github.event.inputs.version_code || '2' }}
+      - name: Generate Native Android App
         run: |
           set -euo pipefail
-          test -s index.html
-          test -s data.json
-          test -s version.json
           mkdir -p app/src/main/assets app/src/main/java/uz/diyorbektv/antennaustasipro
-          cp index.html data.json version.json app/src/main/assets/
+          cp index.html app/src/main/assets/
 
-          cat > settings.gradle <<'EOF_SETTINGS'
+          cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
           rootProject.name = 'AntennaUstasiPRO'
           include ':app'
-          EOF_SETTINGS
+          EOF
 
-          cat > build.gradle <<'EOF_ROOT'
-          plugins {
-              id 'com.android.application' version '8.7.3' apply false
-          }
-          EOF_ROOT
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
 
-          cat > gradle.properties <<'EOF_PROPERTIES'
+          cat > gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
-          EOF_PROPERTIES
+          EOF
 
-          cat > app/build.gradle <<'EOF_APP'
+          cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
               namespace 'uz.diyorbektv.antennaustasipro'
-              compileSdk 35
+              compileSdk 34
               defaultConfig {
                   applicationId 'uz.diyorbektv.antennaustasipro'
                   minSdk 23
-                  targetSdk 35
-                  def vCode = (System.getenv('VERSION_CODE') ?: '2').toInteger()
-                  versionCode vCode
-                  versionName "1.0.${vCode}"
+                  targetSdk 34
+                  versionCode 10
+                  versionName "2.0.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -103,122 +81,164 @@ jobs:
               implementation 'androidx.webkit:webkit:1.12.1'
               implementation 'androidx.core:core:1.15.0'
           }
-          EOF_APP
+          EOF
 
-          SCHEMA_NS="http:""//""schemas"".""android"".""com/apk/res/android"
-
-          cat > app/src/main/AndroidManifest.xml <<EOF_MANIFEST
+          NS="http:""//""schemas"".""android"".""com/apk/res/android"
+          cat > app/src/main/AndroidManifest.xml <<EOF
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="${SCHEMA_NS}">
-              <uses-permission android:name="android.permission.INTERNET"/>
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+          <manifest xmlns:android="${NS}">
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
-              <uses-feature android:name="android.hardware.camera" android:required="false"/>
-              <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
-              <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false"/>
-              <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false"/>
-              <application android:allowBackup="false" android:label="Антенна Устаси PRO" android:supportsRtl="true"
-                  android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+              <application android:label="Антенна Устаси PRO" android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
                       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
                   </activity>
               </application>
           </manifest>
-          EOF_MANIFEST
-
-          cat > app/src/main/java/uz/diyorbektv/antennaustasipro/MainActivity.java <<'EOF_JAVA'
+          EOF
+          cat > app/src/main/java/uz/diyorbektv/antennaustasipro/MainActivity.java <<'EOF'
           package uz.diyorbektv.antennaustasipro;
-          
+
           import android.Manifest;
           import android.app.Activity;
+          import android.content.Context;
           import android.content.pm.PackageManager;
-          import android.os.Build;
+          import android.hardware.GeomagneticField;
+          import android.hardware.Sensor;
+          import android.hardware.SensorEvent;
+          import android.hardware.SensorEventListener;
+          import android.hardware.SensorManager;
           import android.os.Bundle;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import androidx.annotation.NonNull;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import androidx.webkit.WebViewAssetLoader;
-          
-          public class MainActivity extends Activity {
-              private static final int REQUEST_CAMERA = 411;
+
+          public class MainActivity extends Activity implements SensorEventListener {
               private WebView webView;
-              private PermissionRequest pendingWebPermission;
-          
-              @Override protected void onCreate(Bundle savedInstanceState) {
+              private SensorManager sensorManager;
+              private Sensor accel, magnet, rotVec;
+              private float[] lastAccel = new float[3];
+              private float[] lastMagnet = new float[3];
+              private boolean hasAccel = false, hasMagnet = false;
+              private float declination = 4.5f;
+              private long lastSend = 0;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  GeomagneticField geo = new GeomagneticField(40.376f, 70.815f, 450f, System.currentTimeMillis());
+                  declination = geo.getDeclination();
+
+                  sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+                  rotVec = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+                  accel = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                  magnet = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+
                   webView = new WebView(this);
+                  webView.setFitsSystemWindows(true);
                   setContentView(webView);
-          
-                  WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+
+                  WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                       .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                       .build();
-          
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(false);
-                  settings.setAllowContentAccess(false);
-          
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+
                   webView.setWebViewClient(new WebViewClient() {
-                      @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
-                              WebView view, android.webkit.WebResourceRequest request) {
-                          return assetLoader.shouldInterceptRequest(request.getUrl());
+                      @Override
+                      public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                          return loader.shouldInterceptRequest(r.getUrl());
                       }
                   });
-          
+
                   webView.setWebChromeClient(new WebChromeClient() {
-                      @Override public void onPermissionRequest(PermissionRequest request) {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
                           runOnUiThread(() -> {
-                              boolean asksCamera = false;
-                              for (String resource : request.getResources()) {
-                                  if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) asksCamera = true;
-                              }
-                              if (!asksCamera) { request.deny(); return; }
-                              if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
-                                      == PackageManager.PERMISSION_GRANTED) {
-                                  request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                              if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                  request.grant(request.getResources());
                               } else {
-                                  pendingWebPermission = request;
-                                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                      ActivityCompat.requestPermissions(MainActivity.this,
-                                          new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA);
-                                  } else {
-                                      request.deny();
-                                  }
+                                  ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CAMERA}, 101);
+                                  request.deny();
                               }
                           });
                       }
                   });
-          
+
                   String host = "appassets" + "." + "androidplatform" + "." + "net";
                   webView.loadUrl("https://" + host + "/assets/index.html");
               }
-          
-              @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-                  if (requestCode == REQUEST_CAMERA && pendingWebPermission != null) {
-                      if (granted) pendingWebPermission.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                      else pendingWebPermission.deny();
-                      pendingWebPermission = null;
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (rotVec != null) sensorManager.registerListener(this, rotVec, SensorManager.SENSOR_DELAY_UI);
+                  if (accel != null) sensorManager.registerListener(this, accel, SensorManager.SENSOR_DELAY_UI);
+                  if (magnet != null) sensorManager.registerListener(this, magnet, SensorManager.SENSOR_DELAY_UI);
+              }
+
+              @Override
+              protected void onPause() {
+                  super.onPause();
+                  sensorManager.unregisterListener(this);
+              }
+
+              @Override
+              public void onSensorChanged(SensorEvent event) {
+                  float[] R = new float[9];
+                  float[] outR = new float[9];
+                  float[] orientation = new float[3];
+                  boolean ready = false;
+
+                  if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+                      SensorManager.getRotationMatrixFromVector(R, event.values);
+                      ready = true;
+                  } else if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+                      System.arraycopy(event.values, 0, lastAccel, 0, 3);
+                      hasAccel = true;
+                  } else if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
+                      System.arraycopy(event.values, 0, lastMagnet, 0, 3);
+                      hasMagnet = true;
+                  }
+
+                  if (!ready && hasAccel && hasMagnet) {
+                      ready = SensorManager.getRotationMatrix(R, null, lastAccel, lastMagnet);
+                  }
+
+                  if (ready) {
+                      SensorManager.remapCoordinateSystem(R, SensorManager.AXIS_X, SensorManager.AXIS_Z, outR);
+                      SensorManager.getOrientation(outR, orientation);
+                      float azimuth = (float) Math.toDegrees(orientation[0]);
+                      azimuth = (azimuth + declination + 360) % 360;
+
+                      long now = System.currentTimeMillis();
+                      if (now - lastSend > 120) {
+                          lastSend = now;
+                          final float finalAz = azimuth;
+                          final float finalDecl = declination;
+                          runOnUiThread(() -> webView.evaluateJavascript("if(window.onNativeAz) onNativeAz(" + finalAz + "," + finalDecl + ");", null));
+                      }
                   }
               }
+
+              @Override
+              public void onAccuracyChanged(Sensor sensor, int accuracy) {}
           }
-          EOF_JAVA
+          EOF
 
       - name: Build Release APK
         run: |
           gradle assembleRelease
           cp app/build/outputs/apk/release/app-release.apk Antenna_Ustasi_PRO.apk
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Antenna_Ustasi_PRO
