@@ -39,7 +39,7 @@ nav button.active{color:var(--primary)}
 </head>
 <body>
 <header>
-  <div><h1>📡 Антенна Устаси PRO</h1><span class="badge">Яйпан (40.376°N, 70.815°E)</span></div>
+  <div><h1>📡 Антенна Устаси PRO</h1><span class="badge">Яйпан · 3D Стабил</span></div>
   <button class="btn-sm" onclick="document.body.classList.toggle('light')">☀/🌙</button>
 </header>
 <div class="container">
@@ -121,9 +121,10 @@ const LAT=40.376,LON=70.815,SATS=[
 {p:90,n:"Yamal 401 90°E",tp:["11385 H 30000"]},
 {p:92.5,n:"92.5°E (Sinov)",tp:["11500 V 27500"]}
 ];
-let idx=0,tAz=180,comp=false,voice=false,st=null,sp=0;
+let idx=0,tAz=180,comp=false,voice=false,st=null,sp=0,smX=null,smY=null,lastUi=0;
 const q=document.getElementById('satQ'),m=document.getElementById('satM');
 SATS.forEach((s,i)=>{q.add(new Option(s.n,i));m.add(new Option(s.n,i));});
+
 function syncSat(i){
   idx=+i;q.value=idx;m.value=idx;
   const s=SATS[idx],r=Math.PI/180,d=180/Math.PI,lR=LAT*r,dL=(s.p-LON)*r;
@@ -140,19 +141,70 @@ function syncSat(i){
   document.getElementById('tpList').innerHTML=s.tp.map(t=>'<div class="tp"><strong>'+t+'</strong></div>').join('');
 }
 function recalc(){syncSat(idx);}
-function onO(e){
-  let h=e.webkitCompassHeading||(e.alpha?360-e.alpha:null);if(h===null)return;
-  const dc=+document.getElementById('decl').value||4.5,tH=(h+dc+360)%360;
-  document.getElementById('hVal').textContent=tH.toFixed(1)+'°';
-  let df=((tAz-tH+540)%360)-180,aD=Math.abs(df),el=document.getElementById('cDiff');
-  if(aD<=2){el.textContent='🎯 ТОПИЛДИ!';el.style.color='#22c55e';document.getElementById('arTgt').textContent='OK';if(navigator.vibrate)navigator.vibrate(50);}
-  else{el.textContent=(df>0?'Ўнгга → ':'← Чапга ')+aD.toFixed(0)+'°';el.style.color='#f59e0b';document.getElementById('arTgt').textContent=df>0?'→':'←';}
-  if(voice&&Date.now()-sp>3000){sp=Date.now();speechSynthesis.speak(new SpeechSynthesisUtterance(aD<=2?'Топилди':(df>0?'Ўнгга':'Чапга')));}
+
+function getAnyPoseHeading(alpha, beta, gamma) {
+  const r = Math.PI / 180;
+  const a = alpha * r, b = beta * r, g = gamma * r;
+  const cA = Math.cos(a), sA = Math.sin(a);
+  const cB = Math.cos(b), sB = Math.sin(b);
+  const cG = Math.cos(g), sG = Math.sin(g);
+  const yE = -cA * sG - sA * sB * cG;
+  const yN = -sA * sG + cA * sB * cG;
+  const zE = -cA * cG + sA * sB * sG;
+  const zN = -sA * cG - cA * sB * sG;
+  const tilt = Math.abs(Math.sin(b));
+  const dirE = yE * (1 - tilt) - zE * tilt;
+  const dirN = yN * (1 - tilt) - zN * tilt;
+  return (Math.atan2(dirE, dirN) * (180 / Math.PI) + 360) % 360;
 }
+
+function onO(e){
+  if(e.type==='deviceorientation' && 'ondeviceorientationabsolute' in window && e.absolute!==true) return;
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') {
+    h = e.webkitCompassHeading;
+  } else if (e.alpha !== null && e.beta !== null && e.gamma !== null) {
+    h = getAnyPoseHeading(e.alpha, e.beta, e.gamma);
+  }
+  if(h === null) return;
+  const rad = h * Math.PI / 180;
+  const vx = Math.sin(rad), vy = Math.cos(rad);
+  if (smX === null) { smX = vx; smY = vy; }
+  else { smX += (vx - smX) * 0.15; smY += (vy - smY) * 0.15; }
+  const smoothDeg = (Math.atan2(smX, smY) * 180 / Math.PI + 360) % 360;
+  const now = Date.now();
+  if(now - lastUi < 150) return;
+  lastUi = now;
+  const dc = +document.getElementById('decl').value || 4.5;
+  const tH = (smoothDeg + dc + 360) % 360;
+  document.getElementById('hVal').textContent = tH.toFixed(0) + '°';
+  let df = ((tAz - tH + 540) % 360) - 180, aD = Math.abs(df), el = document.getElementById('cDiff');
+  if(aD <= 2){
+    el.textContent = '🎯 ТОПИЛДИ!'; el.style.color = '#22c55e';
+    document.getElementById('arTgt').textContent = 'OK';
+    if(navigator.vibrate) navigator.vibrate(50);
+  } else {
+    el.textContent = (df > 0 ? 'Ўнгга → ' : '← Чапга ') + aD.toFixed(0) + '°';
+    el.style.color = '#f59e0b';
+    document.getElementById('arTgt').textContent = df > 0 ? '→' : '←';
+  }
+  if(voice && now - sp > 3500){
+    sp = now;
+    speechSynthesis.speak(new SpeechSynthesisUtterance(aD <= 2 ? 'Топилди' : (df > 0 ? 'Ўнгга' : 'Чапга')));
+  }
+}
+
 function toggleComp(){
-  comp=!comp;document.getElementById('btnComp').textContent=comp?'Ўчириш':'Компасни ёқиш';
-  if(comp){window.addEventListener('deviceorientationabsolute',onO,true);window.addEventListener('deviceorientation',onO,true);}
-  else{window.removeEventListener('deviceorientationabsolute',onO,true);window.removeEventListener('deviceorientation',onO,true);document.getElementById('hVal').textContent='—°';}
+  comp = !comp; smX = null; smY = null;
+  document.getElementById('btnComp').textContent = comp ? 'Ўчириш' : 'Компасни ёқиш';
+  if(comp){
+    window.addEventListener('deviceorientationabsolute', onO, true);
+    window.addEventListener('deviceorientation', onO, true);
+  } else {
+    window.removeEventListener('deviceorientationabsolute', onO, true);
+    window.removeEventListener('deviceorientation', onO, true);
+    document.getElementById('hVal').textContent = '—°';
+  }
 }
 async function startCam(){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});document.getElementById('arVideo').srcObject=st;}catch(e){}}
 function stopCam(){if(st){st.getTracks().forEach(t=>t.stop());st=null;}document.getElementById('arVideo').srcObject=null;}
