@@ -8,8 +8,8 @@
 :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#38bdf8;--accent:#22c55e;--warn:#f59e0b;--danger:#ef4444;--border:#334155}
 body.light{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--primary:#0284c7;--accent:#16a34a;--warn:#d97706;--danger:#dc2626;--border:#cbd5e1}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--text);padding-bottom:84px}
-header{background:var(--card);padding:32px 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+body{background:var(--bg);color:var(--text);padding-bottom:105px}
+header{background:var(--card);padding:34px 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
 header h1{font-size:16px}
 .badge{font-size:11px;background:rgba(34,197,94,.15);color:var(--accent);padding:2px 8px;border-radius:10px}
 .btn-sm{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:8px;font-size:12px}
@@ -29,10 +29,10 @@ input,select{width:100%;background:var(--bg);color:var(--text);border:1px solid 
 .box span{display:block;font-size:11px;color:var(--muted)}.box strong{font-size:16px}
 #arBox{position:relative;width:100%;height:200px;background:#000;border-radius:12px;overflow:hidden;margin-top:8px;display:flex;align-items:center;justify-content:center}
 #arVideo{width:100%;height:100%;object-fit:cover}
-#arOverlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#arOverlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cross{width:64px;height:64px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
 .tp{background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding-bottom:16px;z-index:100}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding-bottom:44px;z-index:100}
 nav button{flex:1;background:none;border:none;color:var(--muted);padding:10px 4px;font-size:12px;font-weight:600}
 nav button.active{color:var(--primary)}
 </style>
@@ -127,7 +127,7 @@ SATS.forEach((s,i)=>{q.add(new Option(s.n,i));m.add(new Option(s.n,i));});
 function syncSat(i){
   idx=+i;q.value=idx;m.value=idx;
   const s=SATS[idx],r=Math.PI/180,d=180/Math.PI,lR=LAT*r,dL=(s.p-LON)*r;
-  let az=(Math.atan2(Math.sin(dL),-Math.cos(dL)*Math.sin(lR))*d+540)%360;
+  let az=(Math.atan2(Math.sin(dL),-Math.cos(dL)*Math.sin(lR))*d+360)%360;
   const cG=Math.cos(lR)*Math.cos(dL);
   const el=Math.atan((cG-0.15127)/Math.sqrt(1-cG*cG))*d;
   const sk=Math.atan(Math.sin(dL)/Math.tan(lR))*d;
@@ -160,7 +160,7 @@ function cMf(){const d=+document.getElementById('dD').value||90,s=+document.getE
 function calcSun(){
   const n=new Date(),dy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),r=Math.PI/180;
   const dc=23.44*Math.sin((360/365*(dy-81))*r)*r,ha=((n.getUTCHours()+n.getUTCMinutes()/60+LON/15-12)*15)*r,lR=LAT*r;
-  let az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lR)-Math.tan(dc)*Math.cos(lR))*(180/Math.PI)+540)%360;
+  let az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lR)-Math.tan(dc)*Math.cos(lR))*(180/Math.PI)+360)%360;
   document.getElementById('sunAz').textContent=az.toFixed(1)+'°';
 }
 function go(id,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.getElementById('t-'+id).classList.add('active');b.classList.add('active');}
