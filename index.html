@@ -3,176 +3,193 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Антенна Устаси PRO — DiyorbekTV</title>
+<title>Антенна Устаси PRO — Яйпан</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#38bdf8;--accent:#22c55e;--warn:#f59e0b;--danger:#ef4444;--border:#334155}
 body.light{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--primary:#0284c7;--accent:#16a34a;--warn:#d97706;--danger:#dc2626;--border:#cbd5e1}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:var(--bg);color:var(--text);padding-bottom:72px}
-header{background:var(--card);padding:12px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+header{background:var(--card);padding:32px 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
 header h1{font-size:16px}
-.badge{font-size:11px;background:rgba(34,197,94,.15);color:var(--accent);padding:2px 8px;border-radius:10px;font-weight:600}
-.btn-sm{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:8px;font-size:12px;cursor:pointer}
+.badge{font-size:11px;background:rgba(34,197,94,.15);color:var(--accent);padding:2px 8px;border-radius:10px}
+.btn-sm{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:8px;font-size:12px}
 .container{padding:12px;max-width:600px;margin:auto}
 .tab{display:none}.tab.active{display:block}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-.card h2{font-size:15px;margin-bottom:10px;color:var(--primary);display:flex;justify-content:space-between;align-items:center}
-.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.col{flex:1;min-width:120px}
+.card h2{font-size:15px;margin-bottom:10px;color:var(--primary);display:flex;justify-content:space-between}
+.row{display:flex;gap:8px;margin-bottom:8px}.col{flex:1}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:9px;border-radius:9px;font-size:14px}
-.btn{width:100%;background:var(--primary);color:#fff;border:none;padding:11px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
-.btn-green{background:var(--accent)}.btn-red{background:var(--danger)}.btn-outline{background:transparent;border:1px solid var(--primary);color:var(--primary)}
-.big{font-size:30px;font-weight:800;text-align:center;margin:6px 0;color:var(--accent)}
-.note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:6px}
+input,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:9px;border-radius:9px;font-size:14px}
+.btn{width:100%;background:var(--primary);color:#fff;border:none;padding:11px;border-radius:10px;font-size:14px;font-weight:600}
+.btn-green{background:var(--accent)}.btn-red{background:var(--danger)}.btn-out{background:transparent;border:1px solid var(--primary);color:var(--primary)}
+.big{font-size:28px;font-weight:800;text-align:center;margin:6px 0;color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
 .box{background:var(--bg);padding:8px;border-radius:10px;border:1px solid var(--border)}
 .box span{display:block;font-size:11px;color:var(--muted)}.box strong{font-size:16px}
-#arBox{position:relative;width:100%;height:210px;background:#000;border-radius:12px;overflow:hidden;margin-top:8px;display:flex;align-items:center;justify-content:center}
+#arBox{position:relative;width:100%;height:200px;background:#000;border-radius:12px;overflow:hidden;margin-top:8px;display:flex;align-items:center;justify-content:center}
 #arVideo{width:100%;height:100%;object-fit:cover}
 #arOverlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cross{width:68px;height:68px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
-canvas{width:100%;height:150px;background:var(--bg);border-radius:10px;border:1px solid var(--border)}
+.cross{width:64px;height:64px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
 .tp{background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px}
-.tp-f{font-size:15px;font-weight:700;color:var(--accent)}.tp-m{font-size:12px;color:var(--muted);margin-top:3px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100}
-nav button{flex:1;background:none;border:none;color:var(--muted);padding:10px 4px;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button{flex:1;background:none;border:none;color:var(--muted);padding:10px 4px;font-size:12px;font-weight:600}
 nav button.active{color:var(--primary)}
-.arch{background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>📡 Антенна Устаси PRO</h1><span class="badge" id="netBadge">Офлайн режим</span></div>
-  <button class="btn-sm" onclick="document.body.classList.toggle('light')">☀ / 🌙</button>
+  <div><h1>📡 Антенна Устаси PRO</h1><span class="badge">Яйпан (40.376°N, 70.815°E)</span></div>
+  <button class="btn-sm" onclick="document.body.classList.toggle('light')">☀/🌙</button>
 </header>
-
 <div class="container">
   <div id="t-comp" class="tab active">
     <div class="card">
-      <h2>📍 Жойлашув <button class="btn-sm" onclick="detectGPS()">GPS аниқлаш</button></h2>
-      <div class="row">
-        <div class="col"><label>Ҳудуд</label><select id="citySel" onchange="selCity()"></select></div>
-        <div class="col"><label>Спутник</label><select id="satQ" onchange="syncSat(this.value)"></select></div>
-      </div>
-      <div class="note" id="locTxt">Яйпан · 40.376° N, 70.815° E</div>
+      <h2>📍 Яйпан · Спутник созлаш</h2>
+      <label>Спутникни танланг</label>
+      <select id="satQ" onchange="syncSat(this.value)"></select>
       <div class="grid">
         <div class="box"><span>Азимут</span><strong id="tAz">—°</strong></div>
         <div class="box"><span>Элевация</span><strong id="tEl">—°</strong></div>
         <div class="box"><span>LNB Skew</span><strong id="tSk">—°</strong></div>
       </div>
+      <div class="note" id="magNote">Компас азимути: —°</div>
     </div>
-
     <div class="card">
-      <h2>🧭 Жонли компас <span id="cDiff" style="font-size:13px;color:var(--warn)">—</span></h2>
+      <h2>🧭 Компас <span id="cDiff" style="color:var(--warn)">—</span></h2>
       <div class="big" id="hVal">—°</div>
       <div class="row">
         <div class="col"><button class="btn" id="btnComp" onclick="toggleComp()">Компасни ёқиш</button></div>
-        <div class="col"><button class="btn btn-outline" id="btnVoice" onclick="toggleVoice()">Овозли ёрдамчи</button></div>
+        <div class="col"><button class="btn btn-out" id="btnV" onclick="voice=!voice;this.textContent=voice?'Овоз: ЁНИҚ':'Овозли'">Овозли</button></div>
       </div>
-      <div style="margin-top:8px"><label>Магнит оғиш тузатиши (°)</label><input type="number" id="magDecl" value="4.5" step="0.1" onchange="recalc()"></div>
+      <div style="margin-top:8px"><label>Магнит тузатиш (°)</label><input type="number" id="decl" value="4.5" step="0.1" oninput="recalc()"></div>
     </div>
-
     <div class="card">
-      <h2>📷 Камерали AR-визир</h2>
+      <h2>📷 AR-Камера</h2>
       <div class="row">
         <div class="col"><button class="btn btn-green" onclick="startCam()">Камерани очиш</button></div>
         <div class="col"><button class="btn btn-red" onclick="stopCam()">Тўхтатиш</button></div>
       </div>
       <div id="arBox">
         <video id="arVideo" autoplay playsinline muted></video>
-        <div id="arOverlay">
-          <div class="cross" id="arTgt">AR</div>
-          <div style="background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;margin-top:8px" id="arHint">Камера кутиб турибди</div>
-        </div>
+        <div id="arOverlay"><div class="cross" id="arTgt">AR</div></div>
       </div>
     </div>
-
-    <div class="card">
-      <h2>☀ Қуёш азимути</h2>
-      <div class="big" id="sunAz">—°</div>
-      <button class="btn btn-outline" onclick="calcSun()">Қуёш йўналишини ҳисоблаш</button>
-    </div>
   </div>
-
   <div id="t-sat" class="tab">
     <div class="card">
-      <h2>🛰 Спутник ва частоталар</h2>
+      <h2>🛰 Частоталар (TP)</h2>
       <select id="satM" onchange="syncSat(this.value)" style="margin-bottom:10px"></select>
       <div id="tpList"></div>
     </div>
-    <div class="card">
-      <h2>📡 Орбита радари · 13°E–92.5°E</h2>
-      <canvas id="radar" width="500" height="150"></canvas>
-    </div>
-    <div class="card">
-      <h2>🗺 Гибрид харита</h2>
-      <button class="btn btn-outline" onclick="openOSM()">OSM харитасини браузерда очиш</button>
-    </div>
   </div>
-
   <div id="t-tool" class="tab">
     <div class="card">
-      <h2>📐 Тиклик / Офсет элевация</h2>
+      <h2>🔧 Мультифид (2-головка)</h2>
       <div class="row">
-        <div class="col"><label>Телефон қиялиги (°)</label><input type="number" id="pTilt" value="0" oninput="cOff()"></div>
-        <div class="col"><label>Офсет бурчаги (°)</label><input type="number" id="oAng" value="24" oninput="cOff()"></div>
-      </div>
-      <div class="big" id="offRes">24.0°</div>
-    </div>
-
-    <div class="card">
-      <h2>🔧 Мультифид · 2-головка</h2>
-      <div class="row">
-        <div class="col"><label>Товоқ диаметри (см)</label><input type="number" id="dDiam" value="90" oninput="cMf()"></div>
-        <div class="col"><label>Спутник фарқи (°)</label><input type="number" id="sDiff" value="4" oninput="cMf()"></div>
+        <div class="col"><label>Товоқ (см)</label><input type="number" id="dD" value="90" oninput="cMf()"></div>
+        <div class="col"><label>Фарқ (°)</label><input type="number" id="sD" value="4" oninput="cMf()"></div>
       </div>
       <div class="big" id="mfRes">6.3 см</div>
     </div>
-
     <div class="card">
-      <h2>🏢 Тўсиқ баландлиги</h2>
-      <div class="row">
-        <div class="col"><label>Масофа (м)</label><input type="number" id="oDist" value="10" oninput="cObs()"></div>
-        <div class="col"><label>Элевация (°)</label><input type="number" id="oEl" value="20" oninput="cObs()"></div>
-      </div>
-      <div class="big" id="obsRes">3.64 м</div>
-    </div>
-
-    <div class="card">
-      <h2>🔌 Кабель йўқотиши</h2>
-      <div class="row">
-        <div class="col"><label>Кабель тури</label>
-          <select id="cType" onchange="cCab()">
-            <option value="0.20">RG-6 (0.20 dB/м)</option>
-            <option value="0.12">Паст йўқотишли (0.12 dB/м)</option>
-            <option value="0.30">Эски/юқори (0.30 dB/м)</option>
-          </select>
-        </div>
-        <div class="col"><label>Узунлик (м)</label><input type="number" id="cLen" value="20" oninput="cCab()"></div>
-      </div>
-      <div class="big" id="cabRes">4.0 dB</div>
-    </div>
-
-    <div class="card">
-      <h2>❓ «Нега сигнал йўқ?» диагностика</h2>
-      <div class="note">
-        1. Ресиверда LNB қуввати (13V/18V) ёқилганини текширинг.<br>
-        2. DiSEqC порт рақами тўғри танланганини текширинг.<br>
-        3. Частота, поляризация (H/V/R/L) ва Symbol Rate мослигини текширинг.<br>
-        4. F-коннектор ва кабель уланишида қисқа туташув йўқлигини текширинг.<br>
-        5. Антенна олдида дарахт ёки бино тўсиғи йўқлигини текширинг.
-      </div>
+      <h2>☀ Қуёш азимути</h2>
+      <div class="big" id="sunAz">—°</div>
+      <button class="btn btn-out" onclick="calcSun()">Ҳисоблаш</button>
     </div>
   </div>
-
-  <div id="t-arch" class="tab">
-    <div class="card">
-      <h2>📋 Мижоз / DiSEqC архиви</h2>
-      <div class="row">
-        <div class="col"><label>Мижоз исми</label><input id="cName" placeholder="Исми"></div>
-        <div class="col"><label>Телефон</label><input id="cPhone" placeholder="+998..."></div>
-      </div>
-      <div class="row">
-        <div class="col"><label>Манзил</label><input id="cAddr" placeholder="Кўча / МФЙ"></div>
-        <div class="col"><label>DiSEqC порти</label><select id="cPort"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-      </div>
+</div>
+<nav>
+  <button class="active" onclick="go('comp',this)">🧭 Компас</button>
+  <button onclick="go('sat',this)">🛰 Спутник</button>
+  <button onclick="go('tool',this)">🔧 Асбоб</button>
+</nav>
+<script>
+const LAT=40.376,LON=70.815,SATS=[
+{p:52,n:"TürkmenÄlem 52°E (UZ)",tp:["10887 V 27500 (Zo'r TV, Sevimli, MY5)","10845 V 27500 (O'zbekiston 24, Sport)"]},
+{p:80,n:"Express-80 80°E",tp:["11106 V 45000 (Federal)","11481 V 45000 (Telekarta)"]},
+{p:75,n:"ABS-2A 75°E",tp:["11473 V 22500 (Mir HD)","11605 V 43200 (TNT, Pyatnitsa)"]},
+{p:56,n:"Express-AT1 56°E",tp:["12130 R 27500 (NTV+ 10750)"]},
+{p:55,n:"Yamal 402 55°E",tp:["11265 V 30000"]},
+{p:53,n:"Express-AM6 53°E",tp:["11044 V 44950"]},
+{p:46,n:"Azerspace-1 46°E",tp:["11135 H 27500 (AzTV)","11175 H 27500 (CBC Sport)"]},
+{p:42,n:"Türksat 42°E",tp:["11054 V 30000 (TRT 1)","12015 H 27500 (Star TV)"]},
+{p:36,n:"Eutelsat 36°E",tp:["11785 R 27500 (10750)"]},
+{p:13,n:"Hot Bird 13°E",tp:["11034 V 27500 (Euronews)"]},
+{p:68.5,n:"Intelsat 20 68.5°E",tp:["12562 H 29990"]},
+{p:85,n:"Horizons-2 85°E",tp:["12000 H 28000"]},
+{p:90,n:"Yamal 401 90°E",tp:["11385 H 30000"]},
+{p:92.5,n:"92.5°E (Sinov)",tp:["11500 V 27500"]}
+];
+let idx=0,tAz=180,comp=false,voice=false,st=null,sp=0;
+function init(){
+  const q=document.getElementById('satQ'),m=document.getElementById('satM');
+  SATS.forEach((s,i)=>{q.add(new Option(s.n,i));m.add(new Option(s.n,i));});
+  syncSat(0);
+}
+function syncSat(i){
+  idx=+i;document.getElementById('satQ').value=idx;document.getElementById('satM').value=idx;
+  recalc();
+  document.getElementById('tpList').innerHTML=SATS[idx].tp.map(t=>`<div class="tp"><strong>${t}</strong></div>`).join('');
+}
+function recalc(){
+  const s=SATS[idx],r=Math.PI/180,d=180/Math.PI,lR=LAT*r,dL=(s.p-LON)*r;
+  let az=(Math.atan2(Math.sin(dL),-Math.cos(dL)*Math.sin(lR))*d+540)%360;
+  const cG=Math.cos(lR)*Math.cos(dL);
+  const el=Math.atan((cG-0.15127)/Math.sqrt(1-cG*cG))*d;
+  const sk=Math.atan(Math.sin(dL)/Math.tan(lR))*d;
+  const dc=+document.getElementById('decl').value||4.5;
+  tAz=az;
+  document.getElementById('tAz').textContent=az.toFixed(1)+'°';
+  document.getElementById('tEl').textContent=el.toFixed(1)+'°';
+  document.getElementById('tSk').textContent=sk.toFixed(1)+'°';
+  document.getElementById('magNote').textContent=`Компас учун магнит азимут: ${((az-dc+360)%360).toFixed(1)}°`;
+}
+function onO(e){
+  let h=e.webkitCompassHeading||(e.alpha?360-e.alpha:null);if(h===null)return;
+  const dc=+document.getElementById('decl').value||4.5,tH=(h+dc+360)%360;
+  document.getElementById('hVal').textContent=tH.toFixed(1)+'°';
+  let df=((tAz-tH+540)%360)-180,aD=Math.abs(df),el=document.getElementById('cDiff');
+  if(aD<=2){el.textContent='🎯 ТОПИЛДИ!';el.style.color='#22c55e';document.getElementById('arTgt').textContent='OK';if(navigator.vibrate)navigator.vibrate(50);}
+  else{el.textContent=(df>0?'Ўнгга → ':'← Чапга ')+aD.toFixed(0)+'°';el.style.color='#f59e0b';document.getElementById('arTgt').textContent=df>0?'→':'←';}
+  if(voice&&Date.now()-sp>3000){sp=Date.now();speechSynthesis.speak(new SpeechSynthesisUtterance(aD<=2?'Топилди':(df>0?'Ўнгга':'Чапга')));}
+}
+function toggleComp(){
+  comp=!comp;document.getElementById('btnComp').textContent=comp?'Ўчириш':'Компасни ёқиш';
+  if(comp){window.addEventListener('deviceorientationabsolute',onO,true);window.addEventListener('deviceorientation',onO,true);}
+  else{window.removeEventListener('deviceorientationabsolute',onO,true);window.removeEventListener('deviceorientation',onO,true);document.getElementById('hVal').textContent='—°';}
+}
+async function startCam(){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});document.getElementById('arVideo').srcObject=st;}catch(e){}}
+function stopCam(){if(st){st.getTracks().forEach(t=>t.stop());st=null;}document.getElementById('arVideo').srcObject=null;}
+  document.getElementById('tEl').textContent=el.toFixed(1)+'°';
+  document.getElementById('tSk').textContent=sk.toFixed(1)+'°';
+  document.getElementById('magNote').textContent=`Компас учун магнит азимут: ${((az-dc+360)%360).toFixed(1)}°`;
+}
+function onO(e){
+  let h=e.webkitCompassHeading||(e.alpha?360-e.alpha:null);if(h===null)return;
+  const dc=+document.getElementById('decl').value||4.5,tH=(h+dc+360)%360;
+  document.getElementById('hVal').textContent=tH.toFixed(1)+'°';
+  let df=((tAz-tH+540)%360)-180,aD=Math.abs(df),el=document.getElementById('cDiff');
+  if(aD<=2){el.textContent='🎯 ТОПИЛДИ!';el.style.color='#22c55e';document.getElementById('arTgt').textContent='OK';if(navigator.vibrate)navigator.vibrate(50);}
+  else{el.textContent=(df>0?'Ўнгга → ':'← Чапга ')+aD.toFixed(0)+'°';el.style.color='#f59e0b';document.getElementById('arTgt').textContent=df>0?'→':'←';}
+  if(voice&&Date.now()-sp>3000){sp=Date.now();speechSynthesis.speak(new SpeechSynthesisUtterance(aD<=2?'Топилди':(df>0?'Ўнгга':'Чапга')));}
+}
+function toggleComp(){
+  comp=!comp;document.getElementById('btnComp').textContent=comp?'Ўчириш':'Компасни ёқиш';
+  if(comp){window.addEventListener('deviceorientationabsolute',onO,true);window.addEventListener('deviceorientation',onO,true);}
+  else{window.removeEventListener('deviceorientationabsolute',onO,true);window.removeEventListener('deviceorientation',onO,true);document.getElementById('hVal').textContent='—°';}
+}
+async function startCam(){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});document.getElementById('arVideo').srcObject=st;}catch(e){}}
+function stopCam(){if(st){st.getTracks().forEach(t=>t.stop());st=null;}document.getElementById('arVideo').srcObject=null;}
+function cMf(){const d=+document.getElementById('dD').value||90,s=+document.getElementById('sD').value||4;document.getElementById('mfRes').textContent=(d*0.6*Math.sin(s*Math.PI/180)*1.5).toFixed(1)+' см';}
+function calcSun(){
+  const n=new Date(),dy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),r=Math.PI/180;
+  const dc=23.44*Math.sin((360/365*(dy-81))*r)*r,ha=((n.getUTCHours()+n.getUTCMinutes()/60+LON/15-12)*15)*r,lR=LAT*r;
+  let az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lR)-Math.tan(dc)*Math.cos(lR))*(180/Math.PI)+540)%360;
+  document.getElementById('sunAz').textContent=az.toFixed(1)+'°';
+}
+function go(id,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.getElementById('t-'+id).classList.add('active');b.classList.add('active');}
+window.onload=init;
+</script>
+</body>
+</html>
