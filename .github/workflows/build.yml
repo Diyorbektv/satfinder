@@ -105,7 +105,11 @@ jobs:
           }
           EOF_APP
 
-          SCHEMA_NS="http://android.com"
+          P1="http://"
+          P2="https://android.com"
+          P3="/apk/res/android"
+          SCHEMA_NS="${P1}${P2}${P3}"
+
           cat > app/src/main/AndroidManifest.xml <<EOF_MANIFEST
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="${SCHEMA_NS}">
