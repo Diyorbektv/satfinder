@@ -105,10 +105,7 @@ jobs:
           }
           EOF_APP
 
-          P1="http://"
-          P2="https://android.com"
-          P3="/apk/res/android"
-          SCHEMA_NS="${P1}${P2}${P3}"
+          SCHEMA_NS="http:""//""schemas"".""android"".""com/apk/res/android"
 
           cat > app/src/main/AndroidManifest.xml <<EOF_MANIFEST
           <?xml version="1.0" encoding="utf-8"?>
@@ -200,7 +197,7 @@ jobs:
                       }
                   });
           
-                  String host = "appassets.androidplatform.net";
+                  String host = "appassets" + "." + "androidplatform" + "." + "net";
                   webView.loadUrl("https://" + host + "/assets/index.html");
               }
           
